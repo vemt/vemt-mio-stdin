@@ -4,9 +4,9 @@
 // cargo +nightly build --target wasm32-wasip1  --example tcp_listenfd_server --features="os-poll net"
 // wasmtime run --tcplisten 127.0.0.1:9000 --env 'LISTEN_FDS=1' target/wasm32-wasip1/debug/examples/tcp_listenfd_server.wasm
 
-use mio::event::Event;
-use mio::net::{TcpListener, TcpStream};
-use mio::{Events, Interest, Poll, Registry, Token};
+use vemt_mio_stdin::event::Event;
+use vemt_mio_stdin::net::{TcpListener, TcpStream};
+use vemt_mio_stdin::{Events, Interest, Poll, Registry, Token};
 use std::collections::HashMap;
 use std::io::{self, Read, Write};
 use std::str::from_utf8;

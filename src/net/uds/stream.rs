@@ -101,7 +101,7 @@ impl UnixStream {
     /// # fn main() -> Result<(), Box<dyn Error>> {
     /// use std::io;
     /// use std::os::fd::AsRawFd;
-    /// use mio::net::UnixStream;
+    /// use vemt_mio_stdin::net::UnixStream;
     ///
     /// let (stream1, stream2) = UnixStream::pair()?;
     ///
@@ -256,7 +256,7 @@ impl FromRawFd for UnixStream {
 impl From<UnixStream> for net::UnixStream {
     fn from(stream: UnixStream) -> Self {
         // Safety: This is safe since we are extracting the raw fd from a well-constructed
-        // mio::net::uds::UnixStream which ensures that we actually pass in a valid file
+        // vemt_mio_stdin::net::uds::UnixStream which ensures that we actually pass in a valid file
         // descriptor/socket
         unsafe { net::UnixStream::from_raw_fd(stream.into_raw_fd()) }
     }

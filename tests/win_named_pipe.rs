@@ -6,8 +6,8 @@ use std::os::windows::fs::OpenOptionsExt;
 use std::os::windows::io::{FromRawHandle, IntoRawHandle};
 use std::time::Duration;
 
-use mio::windows::NamedPipe;
-use mio::{Events, Interest, Poll, Token};
+use vemt_mio_stdin::windows::NamedPipe;
+use vemt_mio_stdin::{Events, Interest, Poll, Token};
 use windows_sys::Win32::{Foundation::ERROR_NO_DATA, Storage::FileSystem::FILE_FLAG_OVERLAPPED};
 
 fn _assert_kinds() {

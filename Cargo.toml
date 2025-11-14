@@ -23,7 +23,7 @@ include       = [
   "examples/**/*.rs",
 ]
 
-# For documentation of features see the `mio::features` module.
+# For documentation of features see the `vemt_mio_stdin::features` module.
 [features]
 # By default Mio only provides a shell implementation.
 default = ["log"]
@@ -36,7 +36,7 @@ os-ext = [
   "windows-sys/Win32_System_Pipes",
   "windows-sys/Win32_Security",
 ]
-# Enables `mio::net` module containing networking primitives.
+# Enables `vemt_mio_stdin::net` module containing networking primitives.
 net = []
 
 [dependencies]

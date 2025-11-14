@@ -1,7 +1,7 @@
 #![cfg(all(unix, feature = "os-poll", feature = "net"))]
 
-use mio::net::UnixStream;
-use mio::{Interest, Token};
+use vemt_mio_stdin::net::UnixStream;
+use vemt_mio_stdin::{Interest, Token};
 use std::io::{self, IoSlice, IoSliceMut, Read, Write};
 use std::net::Shutdown;
 use std::os::unix::net;
@@ -92,7 +92,7 @@ fn unix_stream_connect_addr() {
 
     let path = temp_file("unix_stream_connect_addr");
     let listener = net::UnixListener::bind(path.clone()).unwrap();
-    let mio_listener = mio::net::UnixListener::from_std(listener);
+    let mio_listener = vemt_mio_stdin::net::UnixListener::from_std(listener);
 
     let local_addr = mio_listener.local_addr().unwrap();
     let mut stream = UnixStream::connect_addr(&local_addr).unwrap();

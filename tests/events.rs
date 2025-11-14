@@ -3,9 +3,9 @@
 
 use std::time::Duration;
 
-use mio::event::{self, Event, Events};
-use mio::net::TcpStream;
-use mio::{Token, Waker};
+use vemt_mio_stdin::event::{self, Event, Events};
+use vemt_mio_stdin::net::TcpStream;
+use vemt_mio_stdin::{Token, Waker};
 
 mod util;
 use util::{assert_send, assert_sync, init_with_poll};

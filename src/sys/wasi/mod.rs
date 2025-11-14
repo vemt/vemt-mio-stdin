@@ -80,7 +80,7 @@ impl Selector {
         #[cfg(debug_assertions)]
         if length == 0 {
             warn!(
-                "calling mio::Poll::poll with empty subscriptions, this likely not what you want"
+                "calling vemt_mio_stdin::Poll::poll with empty subscriptions, this likely not what you want"
             );
         }
 

@@ -40,8 +40,8 @@ use crate::{event, sys, Interest, Registry, Token};
 /// // SENDER -> sends a message.
 /// // ECHOER -> listens and prints the message received.
 ///
-/// use mio::net::UdpSocket;
-/// use mio::{Events, Interest, Poll, Token};
+/// use vemt_mio_stdin::net::UdpSocket;
+/// use vemt_mio_stdin::{Events, Interest, Poll, Token};
 /// use std::time::Duration;
 ///
 /// const SENDER: Token = Token(0);
@@ -106,7 +106,7 @@ impl UdpSocket {
     /// # use std::error::Error;
     /// #
     /// # fn main() -> Result<(), Box<dyn Error>> {
-    /// use mio::net::UdpSocket;
+    /// use vemt_mio_stdin::net::UdpSocket;
     ///
     /// // We must bind it to an open address.
     /// let socket = match UdpSocket::bind("127.0.0.1:0".parse()?) {
@@ -153,7 +153,7 @@ impl UdpSocket {
     /// # use std::error::Error;
     /// #
     /// # fn main() -> Result<(), Box<dyn Error>> {
-    /// use mio::net::UdpSocket;
+    /// use vemt_mio_stdin::net::UdpSocket;
     ///
     /// let addr = "127.0.0.1:0".parse()?;
     /// let socket = UdpSocket::bind(addr)?;
@@ -174,7 +174,7 @@ impl UdpSocket {
     /// # use std::error::Error;
     /// #
     /// # fn main() -> Result<(), Box<dyn Error>> {
-    /// use mio::net::UdpSocket;
+    /// use vemt_mio_stdin::net::UdpSocket;
     ///
     /// let addr = "127.0.0.1:0".parse()?;
     /// let peer_addr = "127.0.0.1:11100".parse()?;
@@ -199,7 +199,7 @@ impl UdpSocket {
     /// ```no_run
     /// # use std::error::Error;
     /// # fn main() -> Result<(), Box<dyn Error>> {
-    /// use mio::net::UdpSocket;
+    /// use vemt_mio_stdin::net::UdpSocket;
     ///
     /// let socket = UdpSocket::bind("127.0.0.1:0".parse()?)?;
     ///
@@ -233,7 +233,7 @@ impl UdpSocket {
     /// # use std::error::Error;
     /// #
     /// # fn main() -> Result<(), Box<dyn Error>> {
-    /// use mio::net::UdpSocket;
+    /// use vemt_mio_stdin::net::UdpSocket;
     ///
     /// let socket = UdpSocket::bind("127.0.0.1:0".parse()?)?;
     ///
@@ -269,7 +269,7 @@ impl UdpSocket {
     /// # use std::error::Error;
     /// #
     /// # fn main() -> Result<(), Box<dyn Error>> {
-    /// use mio::net::UdpSocket;
+    /// use vemt_mio_stdin::net::UdpSocket;
     ///
     /// let socket = UdpSocket::bind("127.0.0.1:0".parse()?)?;
     ///
@@ -344,7 +344,7 @@ impl UdpSocket {
     /// # use std::error::Error;
     /// #
     /// # fn main() -> Result<(), Box<dyn Error>> {
-    /// use mio::net::UdpSocket;
+    /// use vemt_mio_stdin::net::UdpSocket;
     ///
     /// let broadcast_socket = UdpSocket::bind("127.0.0.1:0".parse()?)?;
     /// if broadcast_socket.broadcast()? == false {
@@ -374,7 +374,7 @@ impl UdpSocket {
     /// # use std::error::Error;
     /// #
     /// # fn main() -> Result<(), Box<dyn Error>> {
-    /// use mio::net::UdpSocket;
+    /// use vemt_mio_stdin::net::UdpSocket;
     ///
     /// let broadcast_socket = UdpSocket::bind("127.0.0.1:0".parse()?)?;
     /// assert_eq!(broadcast_socket.broadcast()?, false);
@@ -455,7 +455,7 @@ impl UdpSocket {
     /// # use std::error::Error;
     /// #
     /// # fn main() -> Result<(), Box<dyn Error>> {
-    /// use mio::net::UdpSocket;
+    /// use vemt_mio_stdin::net::UdpSocket;
     ///
     /// let socket = UdpSocket::bind("127.0.0.1:0".parse()?)?;
     /// if socket.ttl()? < 255 {
@@ -484,7 +484,7 @@ impl UdpSocket {
     /// # use std::error::Error;
     /// #
     /// # fn main() -> Result<(), Box<dyn Error>> {
-    /// use mio::net::UdpSocket;
+    /// use vemt_mio_stdin::net::UdpSocket;
     ///
     /// let socket = UdpSocket::bind("127.0.0.1:0".parse()?)?;
     /// socket.set_ttl(255)?;
@@ -580,7 +580,7 @@ impl UdpSocket {
     /// use std::os::fd::AsRawFd;
     /// #[cfg(windows)]
     /// use std::os::windows::io::AsRawSocket;
-    /// use mio::net::UdpSocket;
+    /// use vemt_mio_stdin::net::UdpSocket;
     ///
     /// let address = "127.0.0.1:8080".parse().unwrap();
     /// let dgram = UdpSocket::bind(address)?;
@@ -757,7 +757,7 @@ impl From<OwnedSocket> for UdpSocket {
 impl From<UdpSocket> for net::UdpSocket {
     fn from(socket: UdpSocket) -> Self {
         // Safety: This is safe since we are extracting the raw fd from a well-constructed
-        // mio::net::UdpSocket which ensures that we actually pass in a valid file
+        // vemt_mio_stdin::net::UdpSocket which ensures that we actually pass in a valid file
         // descriptor/socket
         unsafe {
             #[cfg(any(unix, target_os = "hermit", target_os = "wasi"))]

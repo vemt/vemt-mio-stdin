@@ -40,8 +40,8 @@ use crate::{event, Interest, Registry, Token};
 )]
 /// # use std::error::Error;
 /// # fn main() -> Result<(), Box<dyn Error>> {
-/// use mio::{Interest, Poll, Token};
-/// use mio::unix::SourceFd;
+/// use vemt_mio_stdin::{Interest, Poll, Token};
+/// use vemt_mio_stdin::unix::SourceFd;
 ///
 /// use std::os::fd::AsRawFd;
 /// use std::net::TcpListener;
@@ -64,8 +64,8 @@ use crate::{event, Interest, Registry, Token};
 ///
 #[cfg_attr(all(feature = "os-poll", feature = "os-ext"), doc = "```")]
 #[cfg_attr(not(all(feature = "os-poll", feature = "os-ext")), doc = "```ignore")]
-/// use mio::{event, Interest, Registry, Token};
-/// use mio::unix::SourceFd;
+/// use vemt_mio_stdin::{event, Interest, Registry, Token};
+/// use vemt_mio_stdin::unix::SourceFd;
 ///
 /// use std::os::fd::RawFd;
 /// use std::io;

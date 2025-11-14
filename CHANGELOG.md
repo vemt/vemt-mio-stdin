@@ -756,8 +756,8 @@ information.
 * Implement `std::error::Error` for `TimerError`
 * Relax `Send` bound on notify messages.
 * Remove `Clone` impl for `Timeout` (future proof)
-* Remove `mio::prelude`
-* Remove `mio::util`
+* Remove `vemt_mio_stdin::prelude`
+* Remove `vemt_mio_stdin::util`
 * Remove dependency on bytes
 
 # 0.5.0 (December 3, 2015)
@@ -795,5 +795,5 @@ information.
 * [IMPROVEMENT] Rename TryRead & TryWrite function names to avoid conflict with std.
 * [IMPROVEMENT] Provide TCP and UDP types in Mio (path to windows #155)
 * [IMPROVEMENT] Use clock_ticks crate instead of time (path to windows #155)
-* [IMPROVEMENT] Move unix specific features into mio::unix module
+* [IMPROVEMENT] Move unix specific features into vemt_mio_stdin::unix module
 * [IMPROVEMENT] TcpListener sets SO_REUSEADDR by default

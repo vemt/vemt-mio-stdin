@@ -42,8 +42,8 @@ specified for this example.
 ```rust
 use std::error::Error;
 
-use mio::net::{TcpListener, TcpStream};
-use mio::{Events, Interest, Poll, Token};
+use vemt_mio_stdin::net::{TcpListener, TcpStream};
+use vemt_mio_stdin::{Events, Interest, Poll, Token};
 
 // Some tokens to allow us to identify which event is for which socket.
 const SERVER: Token = Token(0);
@@ -186,9 +186,9 @@ flags to force another implementation for these situations.
 
 Current flags:
  * `mio_unsupported_force_poll_poll`, uses an implementation based on `poll(2)`
-   for `mio::Poll`.
+   for `vemt_mio_stdin::Poll`.
  * `mio_unsupported_force_waker_pipe`, uses an implementation based on `pipe(2)`
-   for `mio::Waker`.
+   for `vemt_mio_stdin::Waker`.
 
 **Again, Mio does not officially supports this**. Furthermore these flags may
 disappear in the future.

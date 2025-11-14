@@ -31,8 +31,8 @@ use crate::{event, Interest, Registry, Token};
 /// # fn main() -> Result<(), Box<dyn Error>> {
 /// let address: SocketAddr = "127.0.0.1:0".parse()?;
 /// let listener = TcpListener::bind(address)?;
-/// use mio::{Events, Interest, Poll, Token};
-/// use mio::net::TcpStream;
+/// use vemt_mio_stdin::{Events, Interest, Poll, Token};
+/// use vemt_mio_stdin::net::TcpStream;
 /// use std::time::Duration;
 ///
 /// let mut stream = TcpStream::connect(listener.local_addr()?)?;
@@ -240,7 +240,7 @@ impl TcpStream {
     /// use std::os::fd::AsRawFd;
     /// #[cfg(windows)]
     /// use std::os::windows::io::AsRawSocket;
-    /// use mio::net::TcpStream;
+    /// use vemt_mio_stdin::net::TcpStream;
     ///
     /// let address = "127.0.0.1:8080".parse().unwrap();
     /// let stream = TcpStream::connect(address)?;
@@ -465,7 +465,7 @@ impl From<OwnedSocket> for TcpStream {
 impl From<TcpStream> for net::TcpStream {
     fn from(stream: TcpStream) -> Self {
         // Safety: This is safe since we are extracting the raw fd from a well-constructed
-        // mio::net::TcpStream which ensures that we actually pass in a valid file
+        // vemt_mio_stdin::net::TcpStream which ensures that we actually pass in a valid file
         // descriptor/socket
         unsafe {
             #[cfg(any(unix, target_os = "hermit", target_os = "wasi"))]

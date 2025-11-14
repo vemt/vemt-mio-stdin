@@ -9,8 +9,8 @@ use std::os::fd::{AsRawFd, RawFd};
 use std::pin::Pin;
 use std::{io, mem, ptr};
 
-use mio::event::Source;
-use mio::{Events, Interest, Poll, Registry, Token};
+use vemt_mio_stdin::event::Source;
+use vemt_mio_stdin::{Events, Interest, Poll, Registry, Token};
 
 mod util;
 use util::{expect_events, expect_no_events, init, temp_file, ExpectEvent};

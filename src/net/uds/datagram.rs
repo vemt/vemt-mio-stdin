@@ -136,7 +136,7 @@ impl UnixDatagram {
     /// # fn main() -> Result<(), Box<dyn Error>> {
     /// use std::io;
     /// use std::os::fd::AsRawFd;
-    /// use mio::net::UnixDatagram;
+    /// use vemt_mio_stdin::net::UnixDatagram;
     ///
     /// let (dgram1, dgram2) = UnixDatagram::pair()?;
     ///
@@ -243,7 +243,7 @@ impl FromRawFd for UnixDatagram {
 impl From<UnixDatagram> for net::UnixDatagram {
     fn from(datagram: UnixDatagram) -> Self {
         // Safety: This is safe since we are extracting the raw fd from a well-constructed
-        // mio::net::uds::UnixListener which ensures that we actually pass in a valid file
+        // vemt_mio_stdin::net::uds::UnixListener which ensures that we actually pass in a valid file
         // descriptor/socket
         unsafe { net::UnixDatagram::from_raw_fd(datagram.into_raw_fd()) }
     }

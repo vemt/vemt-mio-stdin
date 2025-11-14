@@ -30,8 +30,8 @@ use crate::{event, sys, Interest, Registry, Token};
 #[cfg_attr(not(feature = "os-poll"), doc = "```ignore")]
 /// # use std::error::Error;
 /// # fn main() -> Result<(), Box<dyn Error>> {
-/// use mio::{Events, Interest, Poll, Token};
-/// use mio::net::TcpListener;
+/// use vemt_mio_stdin::{Events, Interest, Poll, Token};
+/// use vemt_mio_stdin::net::TcpListener;
 /// use std::time::Duration;
 ///
 /// let mut listener = TcpListener::bind("127.0.0.1:34255".parse()?)?;
@@ -284,7 +284,7 @@ impl From<OwnedSocket> for TcpListener {
 impl From<TcpListener> for net::TcpListener {
     fn from(listener: TcpListener) -> Self {
         // Safety: This is safe since we are extracting the raw fd from a well-constructed
-        // mio::net::TcpListener which ensures that we actually pass in a valid file
+        // vemt_mio_stdin::net::TcpListener which ensures that we actually pass in a valid file
         // descriptor/socket
         unsafe {
             #[cfg(any(unix, target_os = "hermit", target_os = "wasi"))]
