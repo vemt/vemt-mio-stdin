@@ -38,6 +38,7 @@ os-ext = [
 ]
 # Enables `vemt_mio_stdin::net` module containing networking primitives.
 net = []
+stdin = ["os-ext"]
 
 [dependencies]
 log = { version = "0.4.8", optional = true }
