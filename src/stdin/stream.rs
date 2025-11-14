@@ -1,153 +1,21 @@
 use std::fmt;
 use std::io::{self, IoSlice, IoSliceMut, Read, Write};
-use std::net::Shutdown;
 use std::os::fd::{AsFd, AsRawFd, BorrowedFd, FromRawFd, IntoRawFd, OwnedFd, RawFd};
-use std::os::unix::net::{self, SocketAddr};
-use std::path::Path;
 
 use crate::io_source::IoSource;
-use crate::{event, sys, Interest, Registry, Token};
+use crate::{event, Interest, Registry, Token};
 
 /// A non-blocking Unix stream socket.
 pub struct StdinStream {
-    inner: IoSource<net::StdinStream>,
+    inner: IoSource<std::fs::File>,
 }
 
 impl StdinStream {
-    /// Connects to the socket named by `path`.
-    ///
-    /// This may return a `WouldBlock` in which case the socket connection
-    /// cannot be completed immediately. Usually it means the backlog is full.
-    pub fn connect<P: AsRef<Path>>(path: P) -> io::Result<StdinStream> {
-        let addr = SocketAddr::from_pathname(path)?;
-        StdinStream::connect_addr(&addr)
-    }
-
-    /// Connects to the socket named by `address`.
-    ///
-    /// This may return a `WouldBlock` in which case the socket connection
-    /// cannot be completed immediately. Usually it means the backlog is full.
-    pub fn connect_addr(address: &SocketAddr) -> io::Result<StdinStream> {
-        sys::uds::stream::connect_addr(address).map(StdinStream::from_std)
-    }
-
-    /// Creates a new `StdinStream` from a standard `net::StdinStream`.
-    ///
-    /// This function is intended to be used to wrap a Unix stream from the
-    /// standard library in the Mio equivalent. The conversion assumes nothing
-    /// about the underlying stream; it is left up to the user to set it in
-    /// non-blocking mode.
-    ///
-    /// # Note
-    ///
-    /// The Unix stream here will not have `connect` called on it, so it
-    /// should already be connected via some other means (be it manually, or
-    /// the standard library).
-    pub fn from_std(stream: net::StdinStream) -> StdinStream {
+    /// Creates a new `StdinStream` from a file descriptor of stdin.
+    pub fn from_std(file: std::fs::File) -> StdinStream {
         StdinStream {
-            inner: IoSource::new(stream),
+            inner: IoSource::new(file),
         }
-    }
-
-    /// Creates an unnamed pair of connected sockets.
-    ///
-    /// Returns two `StdinStream`s which are connected to each other.
-    pub fn pair() -> io::Result<(StdinStream, StdinStream)> {
-        sys::uds::stream::pair().map(|(stream1, stream2)| {
-            (StdinStream::from_std(stream1), StdinStream::from_std(stream2))
-        })
-    }
-
-    /// Returns the socket address of the local half of this connection.
-    pub fn local_addr(&self) -> io::Result<SocketAddr> {
-        self.inner.local_addr()
-    }
-
-    /// Returns the socket address of the remote half of this connection.
-    pub fn peer_addr(&self) -> io::Result<SocketAddr> {
-        self.inner.peer_addr()
-    }
-
-    /// Returns the value of the `SO_ERROR` option.
-    pub fn take_error(&self) -> io::Result<Option<io::Error>> {
-        self.inner.take_error()
-    }
-
-    /// Shuts down the read, write, or both halves of this connection.
-    ///
-    /// This function will cause all pending and future I/O calls on the
-    /// specified portions to immediately return with an appropriate value
-    /// (see the documentation of `Shutdown`).
-    pub fn shutdown(&self, how: Shutdown) -> io::Result<()> {
-        self.inner.shutdown(how)
-    }
-
-    /// Execute an I/O operation ensuring that the socket receives more events
-    /// if it hits a [`WouldBlock`] error.
-    ///
-    /// # Notes
-    ///
-    /// This method is required to be called for **all** I/O operations to
-    /// ensure the user will receive events once the socket is ready again after
-    /// returning a [`WouldBlock`] error.
-    ///
-    /// [`WouldBlock`]: io::ErrorKind::WouldBlock
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// # use std::error::Error;
-    /// #
-    /// # fn main() -> Result<(), Box<dyn Error>> {
-    /// use std::io;
-    /// use std::os::fd::AsRawFd;
-    /// use vemt_mio_stdin::net::StdinStream;
-    ///
-    /// let (stream1, stream2) = StdinStream::pair()?;
-    ///
-    /// // Wait until the stream is writable...
-    ///
-    /// // Write to the stream using a direct libc call, of course the
-    /// // `io::Write` implementation would be easier to use.
-    /// let buf = b"hello";
-    /// let n = stream1.try_io(|| {
-    ///     let buf_ptr = &buf as *const _ as *const _;
-    ///     let res = unsafe { libc::send(stream1.as_raw_fd(), buf_ptr, buf.len(), 0) };
-    ///     if res != -1 {
-    ///         Ok(res as usize)
-    ///     } else {
-    ///         // If EAGAIN or EWOULDBLOCK is set by libc::send, the closure
-    ///         // should return `WouldBlock` error.
-    ///         Err(io::Error::last_os_error())
-    ///     }
-    /// })?;
-    /// eprintln!("write {} bytes", n);
-    ///
-    /// // Wait until the stream is readable...
-    ///
-    /// // Read from the stream using a direct libc call, of course the
-    /// // `io::Read` implementation would be easier to use.
-    /// let mut buf = [0; 512];
-    /// let n = stream2.try_io(|| {
-    ///     let buf_ptr = &mut buf as *mut _ as *mut _;
-    ///     let res = unsafe { libc::recv(stream2.as_raw_fd(), buf_ptr, buf.len(), 0) };
-    ///     if res != -1 {
-    ///         Ok(res as usize)
-    ///     } else {
-    ///         // If EAGAIN or EWOULDBLOCK is set by libc::recv, the closure
-    ///         // should return `WouldBlock` error.
-    ///         Err(io::Error::last_os_error())
-    ///     }
-    /// })?;
-    /// eprintln!("read {} bytes", n);
-    /// # Ok(())
-    /// # }
-    /// ```
-    pub fn try_io<F, T>(&self, f: F) -> io::Result<T>
-    where
-        F: FnOnce() -> io::Result<T>,
-    {
-        self.inner.do_io(|_| f())
     }
 }
 
@@ -250,15 +118,6 @@ impl FromRawFd for StdinStream {
     /// non-blocking mode.
     unsafe fn from_raw_fd(fd: RawFd) -> StdinStream {
         StdinStream::from_std(FromRawFd::from_raw_fd(fd))
-    }
-}
-
-impl From<StdinStream> for net::StdinStream {
-    fn from(stream: StdinStream) -> Self {
-        // Safety: This is safe since we are extracting the raw fd from a well-constructed
-        // vemt_mio_stdin::net::uds::StdinStream which ensures that we actually pass in a valid file
-        // descriptor/socket
-        unsafe { net::StdinStream::from_raw_fd(stream.into_raw_fd()) }
     }
 }
 
