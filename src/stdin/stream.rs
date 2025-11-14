@@ -9,29 +9,29 @@ use crate::io_source::IoSource;
 use crate::{event, sys, Interest, Registry, Token};
 
 /// A non-blocking Unix stream socket.
-pub struct UnixStream {
-    inner: IoSource<net::UnixStream>,
+pub struct StdinStream {
+    inner: IoSource<net::StdinStream>,
 }
 
-impl UnixStream {
+impl StdinStream {
     /// Connects to the socket named by `path`.
     ///
     /// This may return a `WouldBlock` in which case the socket connection
     /// cannot be completed immediately. Usually it means the backlog is full.
-    pub fn connect<P: AsRef<Path>>(path: P) -> io::Result<UnixStream> {
+    pub fn connect<P: AsRef<Path>>(path: P) -> io::Result<StdinStream> {
         let addr = SocketAddr::from_pathname(path)?;
-        UnixStream::connect_addr(&addr)
+        StdinStream::connect_addr(&addr)
     }
 
     /// Connects to the socket named by `address`.
     ///
     /// This may return a `WouldBlock` in which case the socket connection
     /// cannot be completed immediately. Usually it means the backlog is full.
-    pub fn connect_addr(address: &SocketAddr) -> io::Result<UnixStream> {
-        sys::uds::stream::connect_addr(address).map(UnixStream::from_std)
+    pub fn connect_addr(address: &SocketAddr) -> io::Result<StdinStream> {
+        sys::uds::stream::connect_addr(address).map(StdinStream::from_std)
     }
 
-    /// Creates a new `UnixStream` from a standard `net::UnixStream`.
+    /// Creates a new `StdinStream` from a standard `net::StdinStream`.
     ///
     /// This function is intended to be used to wrap a Unix stream from the
     /// standard library in the Mio equivalent. The conversion assumes nothing
@@ -43,18 +43,18 @@ impl UnixStream {
     /// The Unix stream here will not have `connect` called on it, so it
     /// should already be connected via some other means (be it manually, or
     /// the standard library).
-    pub fn from_std(stream: net::UnixStream) -> UnixStream {
-        UnixStream {
+    pub fn from_std(stream: net::StdinStream) -> StdinStream {
+        StdinStream {
             inner: IoSource::new(stream),
         }
     }
 
     /// Creates an unnamed pair of connected sockets.
     ///
-    /// Returns two `UnixStream`s which are connected to each other.
-    pub fn pair() -> io::Result<(UnixStream, UnixStream)> {
+    /// Returns two `StdinStream`s which are connected to each other.
+    pub fn pair() -> io::Result<(StdinStream, StdinStream)> {
         sys::uds::stream::pair().map(|(stream1, stream2)| {
-            (UnixStream::from_std(stream1), UnixStream::from_std(stream2))
+            (StdinStream::from_std(stream1), StdinStream::from_std(stream2))
         })
     }
 
@@ -101,9 +101,9 @@ impl UnixStream {
     /// # fn main() -> Result<(), Box<dyn Error>> {
     /// use std::io;
     /// use std::os::fd::AsRawFd;
-    /// use vemt_mio_stdin::net::UnixStream;
+    /// use vemt_mio_stdin::net::StdinStream;
     ///
-    /// let (stream1, stream2) = UnixStream::pair()?;
+    /// let (stream1, stream2) = StdinStream::pair()?;
     ///
     /// // Wait until the stream is writable...
     ///
@@ -151,7 +151,7 @@ impl UnixStream {
     }
 }
 
-impl Read for UnixStream {
+impl Read for StdinStream {
     fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
         self.inner.do_io(|mut inner| inner.read(buf))
     }
@@ -161,7 +161,7 @@ impl Read for UnixStream {
     }
 }
 
-impl Read for &'_ UnixStream {
+impl Read for &'_ StdinStream {
     fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
         self.inner.do_io(|mut inner| inner.read(buf))
     }
@@ -171,7 +171,7 @@ impl Read for &'_ UnixStream {
     }
 }
 
-impl Write for UnixStream {
+impl Write for StdinStream {
     fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
         self.inner.do_io(|mut inner| inner.write(buf))
     }
@@ -185,7 +185,7 @@ impl Write for UnixStream {
     }
 }
 
-impl Write for &'_ UnixStream {
+impl Write for &'_ StdinStream {
     fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
         self.inner.do_io(|mut inner| inner.write(buf))
     }
@@ -199,7 +199,7 @@ impl Write for &'_ UnixStream {
     }
 }
 
-impl event::Source for UnixStream {
+impl event::Source for StdinStream {
     fn register(
         &mut self,
         registry: &Registry,
@@ -223,59 +223,59 @@ impl event::Source for UnixStream {
     }
 }
 
-impl fmt::Debug for UnixStream {
+impl fmt::Debug for StdinStream {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         self.inner.fmt(f)
     }
 }
 
-impl IntoRawFd for UnixStream {
+impl IntoRawFd for StdinStream {
     fn into_raw_fd(self) -> RawFd {
         self.inner.into_inner().into_raw_fd()
     }
 }
 
-impl AsRawFd for UnixStream {
+impl AsRawFd for StdinStream {
     fn as_raw_fd(&self) -> RawFd {
         self.inner.as_raw_fd()
     }
 }
 
-impl FromRawFd for UnixStream {
-    /// Converts a `RawFd` to a `UnixStream`.
+impl FromRawFd for StdinStream {
+    /// Converts a `RawFd` to a `StdinStream`.
     ///
     /// # Notes
     ///
     /// The caller is responsible for ensuring that the socket is in
     /// non-blocking mode.
-    unsafe fn from_raw_fd(fd: RawFd) -> UnixStream {
-        UnixStream::from_std(FromRawFd::from_raw_fd(fd))
+    unsafe fn from_raw_fd(fd: RawFd) -> StdinStream {
+        StdinStream::from_std(FromRawFd::from_raw_fd(fd))
     }
 }
 
-impl From<UnixStream> for net::UnixStream {
-    fn from(stream: UnixStream) -> Self {
+impl From<StdinStream> for net::StdinStream {
+    fn from(stream: StdinStream) -> Self {
         // Safety: This is safe since we are extracting the raw fd from a well-constructed
-        // vemt_mio_stdin::net::uds::UnixStream which ensures that we actually pass in a valid file
+        // vemt_mio_stdin::net::uds::StdinStream which ensures that we actually pass in a valid file
         // descriptor/socket
-        unsafe { net::UnixStream::from_raw_fd(stream.into_raw_fd()) }
+        unsafe { net::StdinStream::from_raw_fd(stream.into_raw_fd()) }
     }
 }
 
-impl From<UnixStream> for OwnedFd {
-    fn from(unix_stream: UnixStream) -> Self {
+impl From<StdinStream> for OwnedFd {
+    fn from(unix_stream: StdinStream) -> Self {
         unix_stream.inner.into_inner().into()
     }
 }
 
-impl AsFd for UnixStream {
+impl AsFd for StdinStream {
     fn as_fd(&self) -> BorrowedFd<'_> {
         self.inner.as_fd()
     }
 }
 
-impl From<OwnedFd> for UnixStream {
+impl From<OwnedFd> for StdinStream {
     fn from(fd: OwnedFd) -> Self {
-        UnixStream::from_std(From::from(fd))
+        StdinStream::from_std(From::from(fd))
     }
 }
